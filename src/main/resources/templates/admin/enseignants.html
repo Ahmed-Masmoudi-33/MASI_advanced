@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Enseignants</title></head>
+<body>
+<section>
+  <div class="toolbar"><h1>Enseignants</h1></div>
+  <div class="panel form-grid">
+    <h2>Ajouter / modifier</h2>
+    <input type="hidden" id="edit-id"/>
+    <label>Nom<input id="nom"/></label>
+    <label>Prénom<input id="prenom"/></label>
+    <label>Email<input id="email" type="email"/></label>
+    <div class="actions">
+      <button class="btn" type="button" id="btn-save">Enregistrer</button>
+      <button class="btn btn-secondary" type="button" id="btn-reset">Nouveau</button>
+    </div>
+    <p class="muted">Un compte est créé automatiquement (mot de passe initial : ChangeMe123!).</p>
+  </div>
+  <table>
+    <thead><tr><th>ID</th><th>Nom</th><th>Prénom</th><th>Email</th><th></th></tr></thead>
+    <tbody>
+    <tr th:each="e : ${enseignants}">
+      <td th:text="${e.id}"></td>
+      <td th:text="${e.nom}"></td>
+      <td th:text="${e.prenom}"></td>
+      <td th:text="${e.email}"></td>
+      <td class="actions">
+        <button class="btn btn-secondary" type="button"
+                th:attr="data-id=${e.id},data-nom=${e.nom},data-prenom=${e.prenom},data-email=${e.email}"
+                onclick="editRow(this)">Éditer</button>
+        <button class="btn btn-danger" type="button" th:attr="data-id=${e.id}" onclick="removeRow(this)">Supprimer</button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</section>
+<script th:src="@{/js/admin-personnes.js}"></script>
+<script>initPersonnesPage('/api/enseignants');</script>
+</body>
+</html>

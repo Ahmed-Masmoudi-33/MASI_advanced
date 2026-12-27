@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Entreprises</title></head>
+<body>
+<section>
+  <h1>Entreprises</h1>
+  <div class="panel form-grid">
+    <input type="hidden" id="edit-id"/>
+    <label>Nom<input id="nom"/></label>
+    <label>Adresse<input id="adresse"/></label>
+    <label>Téléphone<input id="telephone"/></label>
+    <label>Email<input id="email" type="email"/></label>
+    <div class="actions">
+      <button class="btn" type="button" id="btn-save">Enregistrer</button>
+      <button class="btn btn-secondary" type="button" id="btn-reset">Nouveau</button>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>ID</th><th>Nom</th><th>Adresse</th><th>Tél</th><th>Email</th><th></th></tr></thead>
+    <tbody>
+    <tr th:each="e : ${entreprises}">
+      <td th:text="${e.id}"></td>
+      <td th:text="${e.nom}"></td>
+      <td th:text="${e.adresse}"></td>
+      <td th:text="${e.telephone}"></td>
+      <td th:text="${e.email}"></td>
+      <td class="actions">
+        <button class="btn btn-secondary" type="button"
+                th:attr="data-id=${e.id},data-nom=${e.nom},data-adresse=${e.adresse},data-telephone=${e.telephone},data-email=${e.email}"
+                onclick="editEntreprise(this)">Éditer</button>
+        <button class="btn btn-danger" type="button" th:attr="data-id=${e.id}" onclick="removeEntreprise(this)">Supprimer</button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</section>
+<script th:src="@{/js/admin-entreprises.js}"></script>
+</body>
+</html>

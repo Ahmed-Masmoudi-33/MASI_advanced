@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Validation avancements</title></head>
+<body>
+<section>
+  <h1>Valider les avancements</h1>
+  <table>
+    <thead><tr><th>Date</th><th>Stage</th><th>Description</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    <tr th:each="a : ${avancements}">
+      <td th:text="${a.dateDeclaration}"></td>
+      <td th:text="${a.stage.sujet}"></td>
+      <td th:text="${a.description}"></td>
+      <td th:text="${a.statut}"></td>
+      <td>
+        <button class="btn" type="button" th:attr="data-id=${a.id}"
+                th:if="${a.statut.name() != 'TERMINE'}"
+                onclick="validerAvancement(this)">Valider</button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</section>
+<script th:src="@{/js/enseignant-suivi.js}"></script>
+</body>
+</html>
