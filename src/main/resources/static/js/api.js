@@ -1,12 +1,24 @@
 window.Api = (function () {
   function csrfToken() {
+    // The meta token is XOR-masked for Thymeleaf forms. Fetch sends the
+    // unmasked token from the XSRF-TOKEN cookie in its request header.
+    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+    if (match) {
+      return decodeURIComponent(match[1]);
+    }
     const meta = document.querySelector('meta[name="_csrf"]');
-    return meta ? meta.getAttribute("content") : "";
+    if (meta && meta.getAttribute("content")) {
+      return meta.getAttribute("content");
+    }
+    return "";
   }
 
   function csrfHeader() {
     const meta = document.querySelector('meta[name="_csrf_header"]');
-    return meta ? meta.getAttribute("content") : "X-XSRF-TOKEN";
+    if (meta && meta.getAttribute("content")) {
+      return meta.getAttribute("content");
+    }
+    return "X-XSRF-TOKEN";
   }
 
   async function request(method, url, body) {

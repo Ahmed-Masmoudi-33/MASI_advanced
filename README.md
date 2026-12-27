@@ -48,13 +48,38 @@ docker compose logs -f backend
 Arrêt sans perdre les données : `docker compose down`  
 (Ne pas ajouter `-v` si vous voulez conserver PostgreSQL.)
 
-## Lancement local
+## Lancement local (Maven)
+
+Recommandé : PostgreSQL dans un conteneur (port **5433**, pour ne pas entrer en conflit avec un Postgres système sur 5432), application Spring Boot sur la machine.
+
+**1. Base (une fois) :**
 
 ```bash
-export DB_PASSWORD='...'
-# optionnel : DB_URL, DB_USERNAME
+docker run -d --name gestion-stages-pg-local \
+  -e POSTGRES_DB=gestion_stages \
+  -e POSTGRES_USER=gestionstages \
+  -e POSTGRES_PASSWORD=local-only-change-this-password \
+  -p 5433:5432 \
+  postgres:18-alpine
+```
+
+Si le conteneur existe déjà : `docker start gestion-stages-pg-local`
+
+**2. Application :**
+
+```bash
+cd MASI_advanced
+export DB_URL='jdbc:postgresql://localhost:5433/gestion_stages'
+export DB_USERNAME='gestionstages'
+export DB_PASSWORD='local-only-change-this-password'
 ./mvnw spring-boot:run
 ```
+
+Ouvrir http://localhost:8089/login
+
+**Arrêt :** `Ctrl+C` dans le terminal Maven. La base peut rester : `docker stop gestion-stages-pg-local`.
+
+Si vous utilisez un PostgreSQL installé sur la machine (port 5432), créez la base `gestion_stages` et exportez `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` en conséquence.
 
 ## Tests
 
