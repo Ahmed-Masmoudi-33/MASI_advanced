@@ -15,6 +15,7 @@ import tn.iit.gestionstages.entity.Enseignant;
 import tn.iit.gestionstages.entity.FabriqueEntites;
 import tn.iit.gestionstages.presentation.rest.controllers.EnseignantController;
 import tn.iit.gestionstages.presentation.rest.exception.GestionErreursRest;
+import tn.iit.gestionstages.service.CompteService;
 import tn.iit.gestionstages.service.EnseignantService;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -30,6 +31,7 @@ class EnseignantControllerTest {
             """;
 
     private final EnseignantService service = mock(EnseignantService.class);
+    private final CompteService compteService = mock(CompteService.class);
     private MockMvc mvc;
     private Enseignant entite;
     private LocalValidatorFactoryBean validator;
@@ -38,7 +40,7 @@ class EnseignantControllerTest {
     void configurer() {
         validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
-        mvc = MockMvcBuilders.standaloneSetup(new EnseignantController(service))
+        mvc = MockMvcBuilders.standaloneSetup(new EnseignantController(service, compteService))
                 .setControllerAdvice(new GestionErreursRest())
                 .setValidator(validator)
                 .build();

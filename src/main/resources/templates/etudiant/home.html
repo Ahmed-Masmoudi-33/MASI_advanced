@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Mon stage</title></head>
+<body>
+<section>
+  <h1 th:text="'Bonjour, ' + ${etudiant.prenom} + ' ' + ${etudiant.nom}">Étudiant</h1>
+  <p th:if="${stage == null}" class="muted">Aucun stage associé pour le moment.</p>
+  <div th:if="${stage != null}" class="panel" th:attr="data-stage-id=${stage.id}" id="stage-panel">
+    <h2 th:text="${stage.sujet}">Sujet</h2>
+    <p th:text="${stage.description}"></p>
+    <p class="muted"
+       th:text="'Statut : ' + ${stage.statut} + ' — Entreprise : ' + ${stage.entreprise.nom}
+                + ' — Encadrant : ' + ${stage.enseignant.prenom} + ' ' + ${stage.enseignant.nom}"></p>
+  </div>
+
+  <div th:if="${stage != null}" class="panel form-grid">
+    <h2>Déclarer un avancement</h2>
+    <label>Description<textarea id="a-desc"></textarea></label>
+    <label>Date<input type="date" id="a-date"/></label>
+    <label>Statut
+      <select id="a-statut"><option>EN_ATTENTE</option><option>EN_COURS</option></select>
+    </label>
+    <button class="btn" type="button" id="btn-avancement">Enregistrer</button>
+  </div>
+
+  <div th:if="${stage != null}" class="panel form-grid">
+    <h2>Déposer un livrable</h2>
+    <label>Titre<input id="l-titre"/></label>
+    <label>Description<textarea id="l-desc"></textarea></label>
+    <label>Lien<input id="l-lien" placeholder="https://..."/></label>
+    <label>Date<input type="date" id="l-date"/></label>
+    <button class="btn" type="button" id="btn-livrable">Déposer</button>
+  </div>
+
+  <div th:if="${stage != null}">
+    <h2>Avancements</h2>
+    <table>
+      <thead><tr><th>Date</th><th>Description</th><th>Statut</th></tr></thead>
+      <tbody>
+      <tr th:each="a : ${avancements}">
+        <td th:text="${a.dateDeclaration}"></td>
+        <td th:text="${a.description}"></td>
+        <td th:text="${a.statut}"></td>
+      </tr>
+      </tbody>
+    </table>
+    <h2 style="margin-top:1rem">Livrables</h2>
+    <table>
+      <thead><tr><th>Titre</th><th>Lien</th><th>Date</th></tr></thead>
+      <tbody>
+      <tr th:each="l : ${livrables}">
+        <td th:text="${l.titre}"></td>
+        <td><a th:href="${l.lien}" th:text="${l.lien}" target="_blank" rel="noopener"></a></td>
+        <td th:text="${l.dateDepot}"></td>
+      </tr>
+      </tbody>
+    </table>
+    <h2 style="margin-top:1rem">Observations de l'encadrant</h2>
+    <table>
+      <thead><tr><th>Date</th><th>Contenu</th></tr></thead>
+      <tbody>
+      <tr th:each="o : ${observations}">
+        <td th:text="${o.dateObservation}"></td>
+        <td th:text="${o.contenu}"></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <script th:src="@{/js/etudiant-espace.js}"></script>
+</section>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Réunions</title></head>
+<body>
+<section>
+  <h1>Réunions de suivi</h1>
+  <div class="panel form-grid">
+    <label>Stage
+      <select id="stageId">
+        <option th:each="s : ${stages}" th:value="${s.id}" th:text="${s.sujet}"></option>
+      </select>
+    </label>
+    <label>Date et heure<input type="datetime-local" id="dateHeure"/></label>
+    <label>Compte-rendu<textarea id="compteRendu"></textarea></label>
+    <button class="btn" type="button" id="btn-save">Créer</button>
+  </div>
+  <table>
+    <thead><tr><th>Date</th><th>Stage</th><th>Compte-rendu</th><th></th></tr></thead>
+    <tbody>
+    <tr th:each="r : ${reunions}">
+      <td th:text="${r.dateHeure}"></td>
+      <td th:text="${r.stage.sujet}"></td>
+      <td th:text="${r.compteRendu}"></td>
+      <td><button class="btn btn-danger" type="button" th:attr="data-id=${r.id}" onclick="delReunion(this)">Supprimer</button></td>
+    </tr>
+    </tbody>
+  </table>
+  <script th:src="@{/js/enseignant-suivi.js}"></script>
+  <script>initReunions();</script>
+</section>
+</body>
+</html>

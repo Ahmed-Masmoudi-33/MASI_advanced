@@ -7,16 +7,20 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.iit.gestionstages.application.dto.request.EtudiantRequest;
 import tn.iit.gestionstages.application.dto.response.EtudiantResponse;
+import tn.iit.gestionstages.entity.Etudiant;
 import tn.iit.gestionstages.entity.FabriqueEntites;
+import tn.iit.gestionstages.service.CompteService;
 import tn.iit.gestionstages.service.EtudiantService;
 
 @RestController
 @RequestMapping("/api/etudiants")
 public class EtudiantController {
     private final EtudiantService service;
+    private final CompteService compteService;
 
-    public EtudiantController(EtudiantService service) {
+    public EtudiantController(EtudiantService service, CompteService compteService) {
         this.service = service;
+        this.compteService = compteService;
     }
 
     @GetMapping
@@ -31,8 +35,11 @@ public class EtudiantController {
 
     @PostMapping
     public ResponseEntity<EtudiantResponse> creer(@Valid @RequestBody EtudiantRequest request) {
-        EtudiantResponse response = EtudiantResponse.depuis(
-                service.creer(FabriqueEntites.etudiant(request.nom(), request.prenom(), request.email())));
+        Etudiant cree = service.creer(FabriqueEntites.etudiant(request.nom(), request.prenom(), request.email()));
+        if (!compteService.existeParEmail(cree.getEmail())) {
+            compteService.creerPourEtudiant(cree, CompteService.MOT_DE_PASSE_DEFAUT);
+        }
+        EtudiantResponse response = EtudiantResponse.depuis(cree);
         return ResponseEntity.created(URI.create("/api/etudiants/" + response.id())).body(response);
     }
 

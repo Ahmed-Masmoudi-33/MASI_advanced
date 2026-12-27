@@ -15,6 +15,8 @@ import tn.iit.gestionstages.application.service.AvancementApiService;
 import tn.iit.gestionstages.entity.*;
 import tn.iit.gestionstages.presentation.rest.controllers.AvancementController;
 import tn.iit.gestionstages.presentation.rest.exception.GestionErreursRest;
+import tn.iit.gestionstages.security.AccesMetier;
+import tn.iit.gestionstages.security.TestSecuritySupport;
 import tn.iit.gestionstages.repository.*;
 import tn.iit.gestionstages.service.*;
 
@@ -36,6 +38,7 @@ class AvancementControllerTest {
 
     @BeforeEach
     void configurer() {
+        TestSecuritySupport.asAdmin();
         Etudiant e1 = FabriqueEntites.etudiant("Test", "Ahmed", "a@example.test");
         Etudiant e2 = FabriqueEntites.etudiant("Test", "Amine", "b@example.test");
         Enseignant t1 = FabriqueEntites.enseignant("Test", "Mohamed", "m@example.test");
@@ -75,12 +78,13 @@ class AvancementControllerTest {
         AvancementApiService api = new AvancementApiService(new AvancementService(repository, stages), stageService);
         validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
-        mvc = MockMvcBuilders.standaloneSetup(new AvancementController(api))
+        mvc = MockMvcBuilders.standaloneSetup(new AvancementController(api, mock(AccesMetier.class)))
                 .setControllerAdvice(new GestionErreursRest()).setValidator(validator).build();
     }
 
     @AfterEach
     void fermer() {
+        TestSecuritySupport.clear();
         validator.close();
     }
 
