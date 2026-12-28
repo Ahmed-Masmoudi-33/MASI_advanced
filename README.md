@@ -7,9 +7,9 @@ Application Spring Boot pour un établissement universitaire : gestion des étud
 Interface **hybride SSR/CSR** : un seul frontend, deux modes de rendu complémentaires.
 
 - **SSR (Thymeleaf)** : connexion, navigation, tableaux de bord administrateur et enseignant, statistiques, identité et stage principal de l’étudiant.
-- **CSR (JavaScript + Fetch)** : listes, formulaires et actions de gestion (étudiants, enseignants, entreprises, stages, réunions, observations, validations et espace étudiant). Les tableaux sont alimentés à partir des DTO JSON (GET /api/**). Chaque mutation appelle l’API, puis actualise les données et reconstruit le DOM **sans rechargement de document**.
+- **CSR (React + Fetch)** pour les listes, les formulaires et les actions de gestion. Les composants chargent les données via `/api/**` et actualisent les tableaux après chaque écriture sans recharger la page. L’espace étudiant charge ces composants uniquement si un stage est associé au compte.
 - **Séparation logique** : présentation (MVC et REST), application (DTO et services d’API), métier (services), persistance (repositories et entités JPA). Certaines routes appellent directement les services métier : quatre couches logiques, pas quatre processus distants.
-- **Déploiement physique** : navigateur, conteneur Spring Boot, conteneur PostgreSQL. Aucun frontend React, Angular ou serveur Node supplémentaire.
+- **Déploiement Docker** avec deux services, Spring Boot et PostgreSQL. Spring Boot sert les pages, le JavaScript et l’API sur le même port.
 
 Une session Spring Security et le jeton CSRF servent à la fois les pages et l’API.
 
@@ -39,6 +39,10 @@ Les comptes créés ensuite via l'admin (nouvel étudiant / enseignant) utilisen
 | http://localhost:8089/actuator/health | Santé |
 
 ## Docker Compose
+
+Le seul port publié est **8089**. Ouvrir [la page de connexion](http://localhost:8089/login). PostgreSQL reste accessible sur le réseau interne de Compose.
+
+À la construction, Docker installe les dépendances du fichier `frontend/package-lock.json` avec `npm ci`, compile React avec `npm run build` et intègre `react-app.js` au JAR Spring Boot. Après une modification des fichiers JSX, relancer `docker compose up -d --build`. Docker gère Node.js pendant la compilation.
 
 ```bash
 test -f .env || cp .env.example .env
@@ -82,6 +86,8 @@ Si le conteneur existe déjà : `docker start gestion-stages-pg-local`
 
 **2. Application :**
 
+Pour mettre à jour le JavaScript après une modification de React en mode Maven, exécuter `npm --prefix frontend ci` puis `npm --prefix frontend run build:local` à la racine du projet avant de démarrer Spring Boot.
+
 ```bash
 cd MASI_advanced
 export DB_URL='jdbc:postgresql://localhost:5433/gestion_stages'
@@ -104,22 +110,15 @@ Si vous utilisez un PostgreSQL installé sur la machine (port 5432), créez la b
 
 ## Tests du CSR
 
-Voir [le guide de recette CSR](docs/RECETTE-CSR.md). Tests DOM sans dépendances (Node) :
+Les tests vérifient le choix des modes de rendu dans les templates et le comportement des composants React dans jsdom avec une API simulée.
 
 ~~~bash
-node --test tests/csr/dom.test.cjs
-~~~
-
-Suite navigateur Playwright optionnelle (vrais scripts avec API simulée) :
-
-~~~bash
-cd tests/csr
-npm install
-npx playwright install chromium
+cd frontend
+npm ci
 npm test
 ~~~
 
-Ces tests ne remplacent pas une recette réelle Spring Boot et PostgreSQL. Node n'est pas nécessaire pour exécuter l'application Docker.
+Voir [le guide de recette CSR](docs/RECETTE-CSR.md) pour vérifier l’application avec Spring Boot et PostgreSQL.
 
 ## UML (rapport)
 

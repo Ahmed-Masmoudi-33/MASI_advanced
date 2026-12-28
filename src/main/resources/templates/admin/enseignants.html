@@ -1,28 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+      th:replace="~{layout :: layout(~{::title}, ~{::section}, 'CSR')}">
 <head><title>Enseignants</title></head>
 <body>
-<section>
-  <div class="toolbar"><h1>Enseignants</h1></div>
-  <div class="panel form-grid">
-    <h2>Ajouter / modifier</h2>
-    <input type="hidden" id="edit-id"/>
-    <label>Nom<input id="nom"/></label>
-    <label>Prénom<input id="prenom"/></label>
-    <label>Email<input id="email" type="email"/></label>
-    <div class="actions">
-      <button class="btn" type="button" id="btn-save" disabled>Enregistrer</button>
-      <button class="btn btn-secondary" type="button" id="btn-reset">Nouveau</button>
-    </div>
-    <p class="muted">Un compte est créé automatiquement (mot de passe initial : ChangeMe123!).</p>
-  </div>
-  <table>
-    <thead><tr><th>ID</th><th>Nom</th><th>Prénom</th><th>Email</th><th></th></tr></thead>
-    <tbody id="table-body"><tr><td colspan="5" class="muted">Chargement…</td></tr></tbody>
-  </table>
-  <script th:src="@{/js/admin-personnes.js}"></script>
-  <script>initPersonnesPage('/api/enseignants');</script>
+<section data-react-page="enseignants">
+  <noscript>Activez JavaScript pour accéder à cette page.</noscript>
 </section>
 </body>
 </html>

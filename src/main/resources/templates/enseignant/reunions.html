@@ -1,26 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+      th:replace="~{layout :: layout(~{::title}, ~{::section}, 'CSR')}">
 <head><title>Réunions</title></head>
 <body>
-<section>
-  <h1>Réunions de suivi</h1>
-  <div class="panel form-grid">
-    <label>Stage
-      <select id="stageId">
-        <option value="">Chargement…</option>
-      </select>
-    </label>
-    <label>Date et heure<input type="datetime-local" id="dateHeure"/></label>
-    <label>Compte-rendu<textarea id="compteRendu"></textarea></label>
-    <button class="btn" type="button" id="btn-save" disabled>Créer</button>
-  </div>
-  <table>
-    <thead><tr><th>Date</th><th>Stage</th><th>Compte-rendu</th><th></th></tr></thead>
-    <tbody id="reunions-body"><tr><td colspan="4" class="muted">Chargement…</td></tr></tbody>
-  </table>
-  <script th:src="@{/js/enseignant-suivi.js}"></script>
-  <script>initReunions();</script>
+<section data-react-page="reunions">
+  <noscript>Activez JavaScript pour accéder à cette page.</noscript>
 </section>
 </body>
 </html>
