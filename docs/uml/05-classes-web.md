@@ -12,12 +12,16 @@ classDiagram
   }
 
   LoginController --> SecurityConfig
-  AdminWebController --> StageService
   AdminWebController --> StatistiqueApiService
   EnseignantWebController --> StageService
   EtudiantWebController --> StageService
+  class CsrJs {
+    <<browser>>
+    DOM + tables + listes
+  }
+  CsrJs --> ApiJs
   ApiJs --> StageController
   ApiJs --> AvancementController
 ```
 
-SSR fournit la coquille et le premier rendu ; CSR met à jour via `/api/**`.
+SSR fournit la coquille et les tableaux de bord ; les écrans CSR récupèrent les données et construisent le DOM via `/api/**`.

@@ -4,12 +4,14 @@ Application Spring Boot pour un établissement universitaire : gestion des étud
 
 ## Architecture UI
 
-Interface **hybride** (invisible pour l'utilisateur) :
+Interface **hybride SSR/CSR** : un seul frontend, deux modes de rendu complémentaires.
 
-- **SSR (Thymeleaf)** : login, layout, pages rôle avec données initiales
-- **CSR (Fetch)** : créations / mises à jour / suppressions via `/api/**` sans rechargement complet
+- **SSR (Thymeleaf)** : connexion, navigation, tableaux de bord administrateur et enseignant, statistiques, identité et stage principal de l’étudiant.
+- **CSR (JavaScript + Fetch)** : listes, formulaires et actions de gestion (étudiants, enseignants, entreprises, stages, réunions, observations, validations et espace étudiant). Les tableaux sont alimentés à partir des DTO JSON (GET /api/**). Chaque mutation appelle l’API, puis actualise les données et reconstruit le DOM **sans rechargement de document**.
+- **Séparation logique** : présentation (MVC et REST), application (DTO et services d’API), métier (services), persistance (repositories et entités JPA). Certaines routes appellent directement les services métier : quatre couches logiques, pas quatre processus distants.
+- **Déploiement physique** : navigateur, conteneur Spring Boot, conteneur PostgreSQL. Aucun frontend React, Angular ou serveur Node supplémentaire.
 
-Une session Spring Security sert à la fois les pages et l'API.
+Une session Spring Security et le jeton CSRF servent à la fois les pages et l’API.
 
 ## Comptes de démonstration
 
@@ -39,7 +41,7 @@ Les comptes créés ensuite via l'admin (nouvel étudiant / enseignant) utilisen
 ## Docker Compose
 
 ```bash
-cp .env.example .env
+test -f .env || cp .env.example .env
 # définir POSTGRES_PASSWORD dans .env
 docker compose up --build -d
 docker compose logs -f backend
@@ -47,6 +49,19 @@ docker compose logs -f backend
 
 Arrêt sans perdre les données : `docker compose down`  
 (Ne pas ajouter `-v` si vous voulez conserver PostgreSQL.)
+
+Sous Windows PowerShell (depuis le dossier contenant compose.yaml) :
+
+~~~powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# choisir le mot de passe PostgreSQL si nécessaire avant le premier lancement
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps
+docker compose logs -f backend
+~~~
+
+Le fichier .env est local et absent de l'archive. Ne pas le publier sur GitHub. Si un volume PostgreSQL existe déjà, conserver le même mot de passe. Arrêter un ancien backend local si le port 8089 est occupé.
 
 ## Lancement local (Maven)
 
@@ -86,6 +101,25 @@ Si vous utilisez un PostgreSQL installé sur la machine (port 5432), créez la b
 ```bash
 ./mvnw test
 ```
+
+## Tests du CSR
+
+Voir [le guide de recette CSR](docs/RECETTE-CSR.md). Tests DOM sans dépendances (Node) :
+
+~~~bash
+node --test tests/csr/dom.test.cjs
+~~~
+
+Suite navigateur Playwright optionnelle (vrais scripts avec API simulée) :
+
+~~~bash
+cd tests/csr
+npm install
+npx playwright install chromium
+npm test
+~~~
+
+Ces tests ne remplacent pas une recette réelle Spring Boot et PostgreSQL. Node n'est pas nécessaire pour exécuter l'application Docker.
 
 ## UML (rapport)
 

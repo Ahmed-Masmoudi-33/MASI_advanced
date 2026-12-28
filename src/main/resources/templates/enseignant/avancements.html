@@ -9,39 +9,15 @@
   <h2>Avancements</h2>
   <table>
     <thead><tr><th>Date</th><th>Stage</th><th>Description</th><th>Statut</th><th></th></tr></thead>
-    <tbody>
-    <tr th:each="a : ${avancements}">
-      <td th:text="${a.dateDeclaration}"></td>
-      <td th:text="${a.stage.sujet}"></td>
-      <td th:text="${a.description}"></td>
-      <td th:text="${a.statut}"></td>
-      <td>
-        <button class="btn" type="button" th:attr="data-id=${a.id}"
-                th:if="${a.statut.name() != 'TERMINE'}"
-                onclick="validerAvancement(this)">Valider</button>
-      </td>
-    </tr>
-    </tbody>
+    <tbody id="avancements-body"><tr><td colspan="5" class="muted">Chargement…</td></tr></tbody>
   </table>
   <h2 style="margin-top:1.5rem">Livrables</h2>
   <table>
     <thead><tr><th>Date</th><th>Stage</th><th>Titre</th><th>Lien</th><th>Statut</th><th></th></tr></thead>
-    <tbody>
-    <tr th:each="l : ${livrables}">
-      <td th:text="${l.dateDepot}"></td>
-      <td th:text="${l.stage.sujet}"></td>
-      <td th:text="${l.titre}"></td>
-      <td><a th:href="${l.lien}" th:text="${l.lien}" target="_blank" rel="noopener">Ouvrir</a></td>
-      <td th:text="${l.statut}"></td>
-      <td>
-        <button class="btn" type="button" th:attr="data-id=${l.id}"
-                th:if="${l.statut.name() != 'VALIDE'}"
-                onclick="validerLivrable(this)">Valider</button>
-      </td>
-    </tr>
-    </tbody>
+    <tbody id="livrables-body"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody>
   </table>
   <script th:src="@{/js/enseignant-suivi.js}"></script>
+  <script>initValidations();</script>
 </section>
 </body>
 </html>
