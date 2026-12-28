@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import tn.iit.gestionstages.security.SecurityUtils;
 import tn.iit.gestionstages.service.AvancementService;
 import tn.iit.gestionstages.service.EnseignantService;
+import tn.iit.gestionstages.service.LivrableService;
 import tn.iit.gestionstages.service.ObservationService;
 import tn.iit.gestionstages.service.ReunionService;
 import tn.iit.gestionstages.service.StageService;
@@ -21,18 +22,21 @@ public class EnseignantWebController {
     private final ReunionService reunionService;
     private final ObservationService observationService;
     private final AvancementService avancementService;
+    private final LivrableService livrableService;
 
     public EnseignantWebController(
             EnseignantService enseignantService,
             StageService stageService,
             ReunionService reunionService,
             ObservationService observationService,
-            AvancementService avancementService) {
+            AvancementService avancementService,
+            LivrableService livrableService) {
         this.enseignantService = enseignantService;
         this.stageService = stageService;
         this.reunionService = reunionService;
         this.observationService = observationService;
         this.avancementService = avancementService;
+        this.livrableService = livrableService;
     }
 
     @GetMapping
@@ -75,6 +79,9 @@ public class EnseignantWebController {
         Long enseignantId = SecurityUtils.requireEnseignantId();
         model.addAttribute("avancements", avancementService.obtenirTous().stream()
                 .filter(a -> Objects.equals(a.getStage().getEnseignant().getId(), enseignantId))
+                .toList());
+        model.addAttribute("livrables", livrableService.obtenirTous().stream()
+                .filter(l -> Objects.equals(l.getStage().getEnseignant().getId(), enseignantId))
                 .toList());
         return "enseignant/avancements";
     }

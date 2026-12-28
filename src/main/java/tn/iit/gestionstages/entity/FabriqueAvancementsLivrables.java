@@ -24,6 +24,7 @@ public final class FabriqueAvancementsLivrables {
         entite.setDescription(description);
         entite.setLien(lien);
         entite.setDateDepot(dateDepot);
+        entite.setStatut(StatutLivrable.EN_ATTENTE);
         return entite;
     }
 }

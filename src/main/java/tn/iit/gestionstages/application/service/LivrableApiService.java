@@ -8,6 +8,7 @@ import tn.iit.gestionstages.application.dto.request.LivrableRequest;
 import tn.iit.gestionstages.application.dto.response.LivrableResponse;
 import tn.iit.gestionstages.entity.FabriqueAvancementsLivrables;
 import tn.iit.gestionstages.entity.Livrable;
+import tn.iit.gestionstages.entity.StatutLivrable;
 import tn.iit.gestionstages.service.LivrableService;
 import tn.iit.gestionstages.service.StageService;
 
@@ -42,16 +43,36 @@ public class LivrableApiService {
 
     @Transactional
     public LivrableResponse modifier(Long id, LivrableRequest request) {
+        Livrable existant = metier.obtenirParId(id);
+        verifierNonValide(existant);
         return LivrableResponse.depuis(metier.modifier(id, construire(request)));
     }
 
     @Transactional
+    public LivrableResponse valider(Long id) {
+        Livrable existant = metier.obtenirParId(id);
+        if (existant.getStatut() == StatutLivrable.VALIDE) {
+            return LivrableResponse.depuis(existant);
+        }
+        existant.setStatut(StatutLivrable.VALIDE);
+        return LivrableResponse.depuis(metier.enregistrer(existant));
+    }
+
+    @Transactional
     public void supprimer(Long id) {
+        Livrable existant = metier.obtenirParId(id);
+        verifierNonValide(existant);
         metier.supprimer(id);
     }
 
     private Livrable construire(LivrableRequest request) {
         return FabriqueAvancementsLivrables.livrable(stages.obtenirParId(request.stageId()),
                 request.titre(), request.description(), request.lien(), request.dateDepot());
+    }
+
+    private void verifierNonValide(Livrable existant) {
+        if (existant.getStatut() == StatutLivrable.VALIDE) {
+            throw new IllegalStateException("Un livrable validé ne peut plus être modifié ou supprimé.");
+        }
     }
 }
