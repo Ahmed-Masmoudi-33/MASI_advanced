@@ -8,7 +8,7 @@ flowchart LR
     postgres[postgres]
     vol[(postgres_data)]
   end
-  browser -->|HTTPS session cookie| backend
+  browser -->|HTTP local + cookie de session| backend
   backend -->|JDBC| postgres
   postgres --> vol
 ```

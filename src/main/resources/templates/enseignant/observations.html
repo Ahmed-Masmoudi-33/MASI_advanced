@@ -8,22 +8,16 @@
   <div class="panel form-grid">
     <label>Stage
       <select id="stageId">
-        <option th:each="s : ${stages}" th:value="${s.id}" th:text="${s.sujet}"></option>
+        <option value="">Chargement…</option>
       </select>
     </label>
     <label>Date<input type="date" id="dateObservation"/></label>
     <label>Contenu<textarea id="contenu"></textarea></label>
-    <button class="btn" type="button" id="btn-save">Ajouter</button>
+    <button class="btn" type="button" id="btn-save" disabled>Ajouter</button>
   </div>
   <table>
     <thead><tr><th>Date</th><th>Stage</th><th>Contenu</th></tr></thead>
-    <tbody>
-    <tr th:each="o : ${observations}">
-      <td th:text="${o.dateObservation}"></td>
-      <td th:text="${o.stage.sujet}"></td>
-      <td th:text="${o.contenu}"></td>
-    </tr>
-    </tbody>
+    <tbody id="observations-body"><tr><td colspan="3" class="muted">Chargement…</td></tr></tbody>
   </table>
   <script th:src="@{/js/enseignant-suivi.js}"></script>
   <script>initObservations();</script>

@@ -5,31 +5,14 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import tn.iit.gestionstages.application.service.StatistiqueApiService;
-import tn.iit.gestionstages.service.EnseignantService;
-import tn.iit.gestionstages.service.EntrepriseService;
-import tn.iit.gestionstages.service.EtudiantService;
-import tn.iit.gestionstages.service.StageService;
 
 @Controller
 @RequestMapping("/admin")
 public class AdminWebController {
 
-    private final EtudiantService etudiantService;
-    private final EnseignantService enseignantService;
-    private final EntrepriseService entrepriseService;
-    private final StageService stageService;
     private final StatistiqueApiService statistiqueApiService;
 
-    public AdminWebController(
-            EtudiantService etudiantService,
-            EnseignantService enseignantService,
-            EntrepriseService entrepriseService,
-            StageService stageService,
-            StatistiqueApiService statistiqueApiService) {
-        this.etudiantService = etudiantService;
-        this.enseignantService = enseignantService;
-        this.entrepriseService = entrepriseService;
-        this.stageService = stageService;
+    public AdminWebController(StatistiqueApiService statistiqueApiService) {
         this.statistiqueApiService = statistiqueApiService;
     }
 
@@ -40,29 +23,22 @@ public class AdminWebController {
     }
 
     @GetMapping("/etudiants")
-    public String etudiants(Model model) {
-        model.addAttribute("etudiants", etudiantService.obtenirTous());
+    public String etudiants() {
         return "admin/etudiants";
     }
 
     @GetMapping("/enseignants")
-    public String enseignants(Model model) {
-        model.addAttribute("enseignants", enseignantService.obtenirTous());
+    public String enseignants() {
         return "admin/enseignants";
     }
 
     @GetMapping("/entreprises")
-    public String entreprises(Model model) {
-        model.addAttribute("entreprises", entrepriseService.obtenirToutes());
+    public String entreprises() {
         return "admin/entreprises";
     }
 
     @GetMapping("/stages")
-    public String stages(Model model) {
-        model.addAttribute("stages", stageService.obtenirTous());
-        model.addAttribute("etudiants", etudiantService.obtenirTous());
-        model.addAttribute("enseignants", enseignantService.obtenirTous());
-        model.addAttribute("entreprises", entrepriseService.obtenirToutes());
+    public String stages() {
         return "admin/stages";
     }
 

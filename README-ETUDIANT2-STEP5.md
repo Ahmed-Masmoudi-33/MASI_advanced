@@ -93,3 +93,5 @@ git commit -m "feat(api): expose internship dashboard statistics"
 ```
 
 Prochaine étape : CSR avec coquille Thymeleaf + JavaScript Fetch API, pour les trois acteurs (sans authentification réelle).
+
+> Étapes historiques : pour l’état final de l’interface, voir README.md et docs/RECETTE-CSR.md.

@@ -12,27 +12,13 @@
     <label>Téléphone<input id="telephone"/></label>
     <label>Email<input id="email" type="email"/></label>
     <div class="actions">
-      <button class="btn" type="button" id="btn-save">Enregistrer</button>
+      <button class="btn" type="button" id="btn-save" disabled>Enregistrer</button>
       <button class="btn btn-secondary" type="button" id="btn-reset">Nouveau</button>
     </div>
   </div>
   <table>
     <thead><tr><th>ID</th><th>Nom</th><th>Adresse</th><th>Tél</th><th>Email</th><th></th></tr></thead>
-    <tbody>
-    <tr th:each="e : ${entreprises}">
-      <td th:text="${e.id}"></td>
-      <td th:text="${e.nom}"></td>
-      <td th:text="${e.adresse}"></td>
-      <td th:text="${e.telephone}"></td>
-      <td th:text="${e.email}"></td>
-      <td class="actions">
-        <button class="btn btn-secondary" type="button"
-                th:attr="data-id=${e.id},data-nom=${e.nom},data-adresse=${e.adresse},data-telephone=${e.telephone},data-email=${e.email}"
-                onclick="editEntreprise(this)">Éditer</button>
-        <button class="btn btn-danger" type="button" th:attr="data-id=${e.id}" onclick="removeEntreprise(this)">Supprimer</button>
-      </td>
-    </tr>
-    </tbody>
+    <tbody id="table-body"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody>
   </table>
   <script th:src="@{/js/admin-entreprises.js}"></script>
 </section>
