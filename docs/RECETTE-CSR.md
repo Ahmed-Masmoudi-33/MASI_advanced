@@ -2,7 +2,7 @@
 
 ## Objectif
 
-Conserver une seule interface Spring Boot/Thymeleaf, en introduisant un vrai rendu client pour les données de gestion : appels HTTP, DTO JSON, tableaux construits dans le DOM, actualisation après écriture. Aucun framework JavaScript, deuxième frontend ou changement de schéma de base n'est requis.
+Vérifier que Spring Boot sert les vues Thymeleaf, le module React et l’API sur le seul port publié, 8089. Docker compile React pendant la construction de l’image et Maven intègre le fichier JavaScript au JAR.
 
 ## Carte des écrans
 
@@ -48,7 +48,7 @@ Ouvrir F12 > Network. Activer Preserve log, filtrer Fetch/XHR. Après chaque act
 | Tous | Se connecter avec le mauvais rôle / tester après expiration | Refus 401/403, message ; aucun contournement des droits |
 | Tous | Simuler une coupure réseau pendant une mutation | Message d'erreur, aucune annonce de succès non confirmé |
 
-Pour prouver le SSR, ouvrir /admin/statistiques ou /enseignant, puis afficher le code source du document : les données sont présentes dans le HTML généré par le serveur. Pour prouver le CSR, comparer le code source de /admin/etudiants (tableau en chargement) à l'inspecteur DOM après GET (lignes créées côté navigateur).
+Pour vérifier le SSR, ouvrir `/admin/statistiques` ou `/enseignant`. Le code source du document contient les données et ne charge pas React. Sur `/admin/etudiants`, vérifier que le code source contient `data-react-page="etudiants"` et charge `/js/react-app.js`. Dans l’inspecteur DOM, vérifier que React affiche les lignes après la requête GET.
 
 ## Architecture et sécurité
 
@@ -56,4 +56,4 @@ Les quatre couches logiques identifiées sont présentation, application, métie
 
 ## Limites de vérification
 
-Les tests DOM sans dépendances utilisent les vrais scripts et un DOM/API simulés ; les tests navigateur Playwright utilisent les sections des vrais templates et une API simulée. Ils ne prouvent ni le rendu effectif Thymeleaf ni la sécurité du backend ni la persistance réelle. Exécuter les tests Maven et la recette Docker ci-dessus sur la machine du projet.
+Les tests de `frontend/tests` exécutent le module React compilé dans jsdom avec une API simulée et vérifient les templates HTML. Les tests Maven et la recette Docker complètent ces vérifications pour le rendu Thymeleaf, les autorisations et la persistance.

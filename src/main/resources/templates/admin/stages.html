@@ -1,62 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+      th:replace="~{layout :: layout(~{::title}, ~{::section}, 'CSR')}">
 <head><title>Stages</title></head>
 <body>
-<section>
-  <h1>Stages</h1>
-  <div class="panel form-grid">
-    <h2>Créer / modifier un stage</h2>
-    <input type="hidden" id="edit-id"/>
-    <label>Sujet<input id="sujet"/></label>
-    <label>Description<textarea id="description"></textarea></label>
-    <label>Année universitaire<input id="annee" value="2026-2027"/></label>
-    <label>Début<input type="date" id="debut"/></label>
-    <label>Fin<input type="date" id="fin"/></label>
-    <label>Statut
-      <select id="statut">
-        <option>PLANIFIE</option><option>EN_COURS</option><option>TERMINE</option><option>ANNULE</option>
-      </select>
-    </label>
-    <label>Étudiant
-      <select id="etudiantId">
-        <option value="">Chargement…</option>
-      </select>
-    </label>
-    <label>Enseignant
-      <select id="enseignantId">
-        <option value="">Chargement…</option>
-      </select>
-    </label>
-    <label>Entreprise
-      <select id="entrepriseId">
-        <option value="">Chargement…</option>
-      </select>
-    </label>
-    <div class="actions">
-      <button class="btn" type="button" id="btn-save" disabled>Enregistrer</button>
-      <button class="btn btn-secondary" type="button" id="btn-reset">Nouveau</button>
-    </div>
-  </div>
-  <div class="panel form-grid">
-    <h2>Affecter un enseignant</h2>
-    <label>Stage
-      <select id="aff-stage">
-        <option value="">Chargement…</option>
-      </select>
-    </label>
-    <label>Enseignant
-      <select id="aff-enseignant">
-        <option value="">Chargement…</option>
-      </select>
-    </label>
-    <button class="btn" type="button" id="btn-affect" disabled>Affecter</button>
-  </div>
-  <table>
-    <thead><tr><th>ID</th><th>Sujet</th><th>Statut</th><th>Étudiant</th><th>Enseignant</th><th>Entreprise</th><th></th></tr></thead>
-    <tbody id="table-body"><tr><td colspan="7" class="muted">Chargement…</td></tr></tbody>
-  </table>
-  <script th:src="@{/js/admin-stages.js}"></script>
+<section data-react-page="stages">
+  <noscript>Activez JavaScript pour accéder à cette page.</noscript>
 </section>
 </body>
 </html>

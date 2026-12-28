@@ -1,23 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+      th:replace="~{layout :: layout(~{::title}, ~{::section}, 'CSR')}">
 <head><title>Validation avancements</title></head>
 <body>
-<section>
-  <h1>Validations</h1>
-  <p class="lead">Validez les avancements et les livrables déposés par vos étudiants.</p>
-  <h2>Avancements</h2>
-  <table>
-    <thead><tr><th>Date</th><th>Stage</th><th>Description</th><th>Statut</th><th></th></tr></thead>
-    <tbody id="avancements-body"><tr><td colspan="5" class="muted">Chargement…</td></tr></tbody>
-  </table>
-  <h2 style="margin-top:1.5rem">Livrables</h2>
-  <table>
-    <thead><tr><th>Date</th><th>Stage</th><th>Titre</th><th>Lien</th><th>Statut</th><th></th></tr></thead>
-    <tbody id="livrables-body"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody>
-  </table>
-  <script th:src="@{/js/enseignant-suivi.js}"></script>
-  <script>initValidations();</script>
+<section data-react-page="validations">
+  <noscript>Activez JavaScript pour accéder à cette page.</noscript>
 </section>
 </body>
 </html>
