@@ -54,8 +54,17 @@ public class LivrableController {
 
     @PutMapping("/{id}")
     public LivrableResponse modifier(@PathVariable("id") Long id, @Valid @RequestBody LivrableRequest request) {
+        LivrableResponse existant = service.consulter(id);
+        acces.exigerEtudiantDuStage(existant.stageId());
         acces.exigerEtudiantDuStage(request.stageId());
         return service.modifier(id, request);
+    }
+
+    @PatchMapping("/{id}/validation")
+    public LivrableResponse valider(@PathVariable("id") Long id) {
+        LivrableResponse existant = service.consulter(id);
+        acces.exigerEnseignantDuStage(existant.stageId());
+        return service.valider(id);
     }
 
     @DeleteMapping("/{id}")

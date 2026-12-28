@@ -47,3 +47,13 @@ async function validerAvancement(btn) {
     Ui.show("msg", e.message, true);
   }
 }
+
+async function validerLivrable(btn) {
+  try {
+    await Api.patch("/api/livrables/" + btn.dataset.id + "/validation");
+    Ui.show("msg", "Livrable validé.", false);
+    location.reload();
+  } catch (e) {
+    Ui.show("msg", e.message, true);
+  }
+}

@@ -52,6 +52,11 @@ public class LivrableService {
     }
 
     @Transactional
+    public Livrable enregistrer(Livrable livrable) {
+        return livrableRepository.save(livrable);
+    }
+
+    @Transactional
     public void supprimer(Long id) {
         livrableRepository.delete(obtenirParId(id));
     }

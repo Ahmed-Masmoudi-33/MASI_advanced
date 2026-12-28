@@ -47,12 +47,13 @@
     </table>
     <h2 style="margin-top:1rem">Livrables</h2>
     <table>
-      <thead><tr><th>Titre</th><th>Lien</th><th>Date</th></tr></thead>
+      <thead><tr><th>Titre</th><th>Lien</th><th>Date</th><th>Statut</th></tr></thead>
       <tbody>
       <tr th:each="l : ${livrables}">
         <td th:text="${l.titre}"></td>
         <td><a th:href="${l.lien}" th:text="${l.lien}" target="_blank" rel="noopener"></a></td>
         <td th:text="${l.dateDepot}"></td>
+        <td th:text="${l.statut}"></td>
       </tr>
       </tbody>
     </table>
