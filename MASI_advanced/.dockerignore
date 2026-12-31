@@ -1,0 +1,12 @@
+.git
+.idea
+.vscode
+.env
+.env.*
+target
+**/node_modules
+frontend/dist
+src/main/resources/static/js/react-app.js
+build
+*.log
+*.iml

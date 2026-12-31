@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section}, 'SSR')}">
+<head><title>Enseignant</title></head>
+<body>
+<section>
+  <h1 th:text="'Bonjour, ' + ${enseignant.prenom} + ' ' + ${enseignant.nom}">Enseignant</h1>
+  <p class="lead">Étudiants et stages qui vous sont affectés.</p>
+  <table>
+    <thead><tr><th>Stage</th><th>Étudiant</th><th>Entreprise</th><th>Statut</th></tr></thead>
+    <tbody>
+    <tr th:each="s : ${stages}">
+      <td th:text="${s.sujet}"></td>
+      <td th:text="${s.etudiant.prenom + ' ' + s.etudiant.nom}"></td>
+      <td th:text="${s.entreprise.nom}"></td>
+      <td th:text="${s.statut}"></td>
+    </tr>
+    </tbody>
+  </table>
+  <p th:if="${#lists.isEmpty(stages)}" class="muted">Aucun stage affecté.</p>
+</section>
+</body>
+</html>
