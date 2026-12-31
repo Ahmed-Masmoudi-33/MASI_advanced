@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.iit.gestionstages.application.dto.request.ReunionRequest;
+import tn.iit.gestionstages.application.dto.request.ReponseReunionRequest;
 import tn.iit.gestionstages.application.dto.response.ReunionResponse;
 import tn.iit.gestionstages.application.service.ReunionApiService;
 import tn.iit.gestionstages.entity.RoleCompte;
@@ -54,8 +55,16 @@ public class ReunionController {
 
     @PutMapping("/{id}")
     public ReunionResponse modifier(@PathVariable("id") Long id, @Valid @RequestBody ReunionRequest request) {
+        acces.exigerEnseignantDuStage(service.consulter(id).stageId());
         acces.exigerEnseignantDuStage(request.stageId());
         return service.modifier(id, request);
+    }
+
+    @PatchMapping("/{id}/reponse")
+    public ReunionResponse repondre(@PathVariable("id") Long id,
+                                    @Valid @RequestBody ReponseReunionRequest request) {
+        // L'identité de l'étudiant provient exclusivement de la session authentifiée.
+        return service.repondre(id, SecurityUtils.requireEtudiantId(), request);
     }
 
     @DeleteMapping("/{id}")

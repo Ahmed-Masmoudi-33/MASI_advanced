@@ -5,6 +5,7 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.iit.gestionstages.application.dto.request.ReunionRequest;
+import tn.iit.gestionstages.application.dto.request.ReponseReunionRequest;
 import tn.iit.gestionstages.application.dto.response.ReunionResponse;
 import tn.iit.gestionstages.entity.Reunion;
 import tn.iit.gestionstages.entity.FabriqueSuivi;
@@ -44,6 +45,11 @@ public class ReunionApiService {
     @Transactional
     public ReunionResponse modifier(Long id, ReunionRequest request) {
         return ReunionResponse.depuis(metier.modifier(id, construire(request)));
+    }
+
+    @Transactional
+    public ReunionResponse repondre(Long id, Long etudiantId, ReponseReunionRequest request) {
+        return ReunionResponse.depuis(metier.repondre(id, etudiantId, request.reponse(), request.dateHeure()));
     }
 
     @Transactional

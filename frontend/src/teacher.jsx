@@ -1,5 +1,6 @@
+import { useCallback, useState } from "react";
 import { Api, list } from "./api.js";
-import { useScreen, useForm, Feedback, Field, Select, Button, Table, Link, requiredId } from "./shared.jsx";
+import { useScreen, useForm, Feedback, Field, Select, Button, Table, Link, requiredId, reunionStatusLabel, reunionDate } from "./shared.jsx";
 
 const loadReunions = async () => {
   const [stages, reunions] = await Promise.all([list("/api/stages"), list("/api/reunions")]);
@@ -15,23 +16,31 @@ const loadValidations = async () => {
 };
 const titleOf = (stages, row) => stages.find(s=>s.id===row.stageId)?.sujet ?? "#"+row.stageId;
 export function ReunionsPage() {
-  const screen = useScreen(loadReunions);
+  const [revision, setRevision] = useState(0);
+  const load = useCallback(()=>loadReunions(),[revision]);
+  const screen = useScreen(load);
   const f = useForm({stageId:"",dateHeure:"",compteRendu:""});
   const {stages,reunions} = screen.data ?? {stages:[],reunions:[]};
   const save = () => screen.mutate(() => {
     const date = f.form.dateHeure;
     return Api.post("/api/reunions", {stageId:requiredId(f.form.stageId),dateHeure:date.length===16?date+":00":date,compteRendu:f.form.compteRendu});
-  }, "Réunion créée.", () => f.setForm(previous=>({...previous,dateHeure:"",compteRendu:""})));
+  }, "Réunion créée. Invitation disponible pour l’étudiant.", () => f.setForm(previous=>({...previous,dateHeure:"",compteRendu:""})));
   return <>
     <Feedback message={screen.message}/><h1>Réunions de suivi</h1>
+    <p className="lead">Proposez une réunion et consultez la réponse de l’étudiant.</p>
     <div className="panel form-grid">
       <Select label="Stage" id="stageId" items={stages} itemLabel={s=>s.sujet} loading={screen.loading} failed={!screen.ready&&!screen.data} {...f.bind("stageId")}/>
       <Field label="Date et heure" id="dateHeure" type="datetime-local" {...f.bind("dateHeure")}/>
       <Field label="Compte-rendu" id="compteRendu" type="textarea" {...f.bind("compteRendu")}/>
-      <Button id="btn-save" disabled={screen.disabled} onClick={save}>Créer</Button>
+      <Button id="btn-save" disabled={screen.disabled} onClick={save}>Confirmer et inviter</Button>
     </div>
-    <Table id="reunions-body" headers={["Date","Stage","Compte-rendu",""]} items={reunions} screen={screen} cells={r=>[
-      r.dateHeure,titleOf(stages,r),r.compteRendu,[<Button key="delete" variant="btn-danger" disabled={screen.disabled}
+    <div className="actions">
+      <Button id="btn-refresh-reunions" variant="btn-secondary" disabled={screen.loading||screen.busy}
+        onClick={()=>setRevision(v=>v+1)}>Actualiser les réponses</Button>
+    </div>
+    <Table id="reunions-body" headers={["Date","Stage","Compte-rendu","Réponse étudiant","Répondu le",""]} items={reunions} screen={screen} cells={r=>[
+      reunionDate(r.dateHeure),titleOf(stages,r),r.compteRendu,reunionStatusLabel(r.reponseEtudiant),
+      reunionDate(r.dateReponseEtudiant),[<Button key="delete" variant="btn-danger" disabled={screen.disabled}
         onClick={()=>screen.mutate(()=>Api.del("/api/reunions/"+r.id),"Réunion supprimée.")}>Supprimer</Button>]
     ]}/>
   </>;
