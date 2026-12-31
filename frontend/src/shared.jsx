@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+export const reunionStatusLabel = value => ({
+  EN_ATTENTE: "En attente de réponse",
+  ACCEPTEE: "Acceptée",
+  REFUSEE: "Refusée"
+})[value] ?? "Statut indisponible";
+export const reunionDate = value => value ? value.replace("T", " ").slice(0,16) : "—";
+
 export const fullName = p => [p?.prenom, p?.nom].filter(Boolean).join(" ");
 export function requiredId(value) {
   const id = Number(value);

@@ -16,7 +16,7 @@ const teachers=[{id:2,nom:"Zayani",prenom:"M",email:"m@test.local"},{id:3,nom:"K
 const companies=[{id:4,nom:"Entreprise",adresse:"Sfax",telephone:"12345678",email:"e@test.local"}];
 const stages=[{id:5,sujet:"Stage initial",description:"Desc",anneeUniversitaire:"2026-2027",dateDebut:"2026-10-01",dateFin:"2027-01-01",statut:"EN_COURS",etudiant:students[0],enseignant:teachers[0],entreprise:companies[0]}];
 const seed={etudiants:students,enseignants:teachers,entreprises:companies,stages,
-  reunions:[{id:6,stageId:5,dateHeure:"2026-10-03T10:00:00",compteRendu:"Réunion initiale"}],
+  reunions:[{id:6,stageId:5,dateHeure:"2026-10-03T10:00:00",compteRendu:"Réunion initiale",sujetStage:"Stage initial",reponseEtudiant:"EN_ATTENTE",dateReponseEtudiant:null}],
   observations:[{id:7,stageId:5,dateObservation:"2026-10-04",contenu:"Observation initiale"}],
   avancements:[{id:8,stageId:5,dateDeclaration:"2026-10-05",description:"Avancement initial",statut:"EN_COURS"}],
   livrables:[{id:9,stageId:5,dateDepot:"2026-10-06",titre:"Rapport initial",description:"desc",lien:"https://example.test/rapport",statut:"DEPOSE"}]};
@@ -30,14 +30,14 @@ async function waitFor(fn, description) {
   }
   throw new Error("Attente échouée : "+description+(last?"; "+last.message:""));
 }
-async function fixture(t, name, initialFailure=null) {
+async function fixture(t, name, initialFailure=null, sharedDb=null) {
   const section=template(name).match(/<section[\s\S]*?<\/section>/)[0]
     .replace('data-react-page="etudiant"','data-react-page="etudiant" data-stage-id="5"');
   const dom=new JSDOM('<!doctype html><html><head><meta name="_csrf_header" content="X-XSRF-TOKEN"></head><body><main><div id="react-feedback"></div>'+section+'</main></body></html>',
     {url:"http://localhost:8089/"+name,runScripts:"outside-only",pretendToBeVisual:true});
   t.after(()=>dom.window.close());
   const w=dom.window;w.document.cookie="XSRF-TOKEN=test-token; Path=/";
-  const db=clone(seed), calls=[];let next=100, fail=initialFailure;
+  const db=sharedDb??clone(seed), calls=[];let next=100, fail=initialFailure;
   const response=(status,data)=>({status,ok:status>=200&&status<300,text:async()=>data===undefined?"":JSON.stringify(data)});
   w.fetch=async(raw,opts)=>{
     const url=new URL(raw,w.location.href),[key,id,op]=url.pathname.slice(5).split("/");
@@ -52,6 +52,7 @@ async function fixture(t, name, initialFailure=null) {
       const item={id,...fields};
       if(key==="stages"){item.etudiant=db.etudiants.find(p=>p.id===fields.etudiantId);item.enseignant=db.enseignants.find(p=>p.id===fields.enseignantId);item.entreprise=db.entreprises.find(p=>p.id===fields.entrepriseId);}
       if(key==="livrables")item.statut="DEPOSE";
+      if(key==="reunions"){item.reponseEtudiant="EN_ATTENTE";item.dateReponseEtudiant=null;item.sujetStage=db.stages.find(s=>s.id===fields.stageId)?.sujet;}
       return item;
     }
     if(method==="POST"){const item=dto(next++,body);items.push(item);return response(201,clone(item));}
@@ -59,7 +60,12 @@ async function fixture(t, name, initialFailure=null) {
     if(method==="PUT"){items[i]=dto(Number(id),body);return response(200,clone(items[i]));}
     if(method==="DELETE"){items.splice(i,1);return response(204);}
     if(method==="PATCH"){
-      if(op==="enseignant")items[i].enseignant=db.enseignants.find(x=>x.id===body.enseignantId);
+      if(op==="reponse"&&key==="reunions"){
+        if(items[i].dateHeure!==body.dateHeure) return response(409,{message:"Créneau obsolète"});
+        if(items[i].reponseEtudiant!=="EN_ATTENTE") return response(409,{message:"Déjà répondu"});
+        items[i].reponseEtudiant=body.reponse;items[i].dateReponseEtudiant="2027-01-04T12:15:00";
+      }
+      else if(op==="enseignant")items[i].enseignant=db.enseignants.find(x=>x.id===body.enseignantId);
       else items[i].statut=key==="avancements"?"TERMINE":"VALIDE";
       return response(200,clone(items[i]));
     }
@@ -147,9 +153,41 @@ test("React étudiant : deux dépôts et observations filtrées",async t=>{
   await f.click("btn-avancement");await f.has("avancements-body","Nouveau progrès");
   await f.fill({"l-titre":"Nouveau rapport","l-desc":"Desc","l-lien":"https://example.test/new","l-date":"2026-12-28"});
   await f.click("btn-livrable");await f.has("livrables-body","Nouveau rapport");
-  assert.ok(f.calls.filter(r=>r.method==="GET").every(r=>r.query==="?stageId=5"));
+  assert.ok(f.calls.filter(r=>r.method==="GET"&&r.key!=="reunions").every(r=>r.query==="?stageId=5"));
+  assert.ok(f.calls.some(r=>r.method==="GET"&&r.key==="reunions"&&r.query===""));
   assert.ok(f.calls.filter(r=>r.method==="POST").every(r=>r.body.stageId===5));
   assert.equal(f.get("livrables-body").querySelectorAll("a").length,2);f.verify();
+});
+test("Réunion : invitation, acceptation étudiante et actualisation enseignant",async t=>{
+  const db=clone(seed);
+  const teacher=await fixture(t,"enseignant/reunions",null,db);
+  await teacher.has("reunions-body","En attente de réponse");
+  const student=await fixture(t,"etudiant/home",null,db);
+  await student.has("reunions-etudiant-body","En attente de réponse");
+  await student.act("reunions-etudiant-body","Réunion initiale","Accepter");
+  await student.has("reunions-etudiant-body","Acceptée");
+  assert.equal(student.get("reunions-etudiant-body").querySelectorAll("button").length,0);
+  assert.deepEqual(student.calls.find(r=>r.method==="PATCH").body,{reponse:"ACCEPTEE",dateHeure:"2026-10-03T10:00:00"});
+  assert.equal(student.calls.find(r=>r.method==="PATCH").op,"reponse");
+  await teacher.click("btn-refresh-reunions");
+  await teacher.has("reunions-body","Acceptée");
+  await teacher.has("reunions-body","2027-01-04 12:15");
+  student.verify();teacher.verify();
+});
+test("Réunion : refus étudiant, erreur API et confirmation persistante",async t=>{
+  const db=clone(seed);
+  const student=await fixture(t,"etudiant/home",null,db);
+  await student.has("reunions-etudiant-body","En attente de réponse");
+  student.failOnce("reunions","PATCH",409);
+  await student.act("reunions-etudiant-body","Réunion initiale","Refuser");
+  await student.has("msg","Erreur simulée");
+  assert.equal(db.reunions[0].reponseEtudiant,"EN_ATTENTE");
+  await student.act("reunions-etudiant-body","Réunion initiale","Refuser");
+  await student.has("reunions-etudiant-body","Refusée");
+  assert.equal(student.get("reunions-etudiant-body").querySelectorAll("button").length,0);
+  const teacher=await fixture(t,"enseignant/reunions",null,db);
+  await teacher.has("reunions-body","Refusée");
+  student.verify();teacher.verify();
 });
 test("Réponse initiale refusée : message et actions bloquées",async t=>{
   const f=await fixture(t,"admin/etudiants",{key:"etudiants",method:"GET",status:403});

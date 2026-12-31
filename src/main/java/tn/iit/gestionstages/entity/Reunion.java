@@ -2,6 +2,8 @@ package tn.iit.gestionstages.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -24,6 +26,14 @@ public class Reunion {
     private LocalDateTime dateHeure;
 
     private String compteRendu;
+
+    // Nullable pour conserver les réunions déjà présentes en base (null = en attente).
+    @Enumerated(EnumType.STRING)
+    @Column(name = "reponse_etudiant", length = 16)
+    private ReponseReunion reponseEtudiant = ReponseReunion.EN_ATTENTE;
+
+    @Column(name = "date_reponse_etudiant")
+    private LocalDateTime dateReponseEtudiant;
 
     @NotNull
     @ManyToOne(optional = false)
@@ -51,6 +61,23 @@ public class Reunion {
 
     public void setCompteRendu(String compteRendu) {
         this.compteRendu = compteRendu;
+    }
+
+    public ReponseReunion getReponseEtudiant() {
+        return reponseEtudiant == null ? ReponseReunion.EN_ATTENTE : reponseEtudiant;
+    }
+
+    public LocalDateTime getDateReponseEtudiant() {
+        return dateReponseEtudiant;
+    }
+
+    public void enregistrerReponse(ReponseReunion reponse, LocalDateTime dateReponse) {
+        this.reponseEtudiant = reponse;
+        this.dateReponseEtudiant = dateReponse;
+    }
+
+    public void reinitialiserReponse() {
+        enregistrerReponse(ReponseReunion.EN_ATTENTE, null);
     }
 
     public Stage getStage() {

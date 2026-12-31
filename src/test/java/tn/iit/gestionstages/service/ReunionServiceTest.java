@@ -72,6 +72,7 @@ class ReunionServiceTest {
         Reunion demande = DonneesServiceTest.reunion(stage);
         demande.setCompteRendu("Compte rendu mis à jour");
         when(reunionRepository.findById(id)).thenReturn(Optional.of(enregistree));
+        when(reunionRepository.trouverPourModification(id)).thenReturn(Optional.of(enregistree));
         when(reunionRepository.findAll()).thenReturn(List.of(enregistree));
         when(stageRepository.findById(stage.getId())).thenReturn(Optional.of(stage));
         when(reunionRepository.save(enregistree)).thenReturn(enregistree);
@@ -96,7 +97,7 @@ class ReunionServiceTest {
     @Test
     void refuseModificationEtSuppressionDUneReunionIntrouvable() {
         when(reunionRepository.findById(99L)).thenReturn(Optional.empty());
-
+        when(reunionRepository.trouverPourModification(99L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> reunionService.modifier(99L, DonneesServiceTest.reunion(stage)))
                 .isInstanceOf(EntityNotFoundException.class);
         assertThatThrownBy(() -> reunionService.supprimer(99L))

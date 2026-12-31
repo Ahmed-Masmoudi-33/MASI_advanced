@@ -67,6 +67,7 @@ class ReunionControllerTest {
         ReflectionTestUtils.setField(autre, "id", 21L);
         when(repository.findAll()).thenReturn(List.of(entite, autre));
         when(repository.findById(20L)).thenReturn(Optional.of(entite));
+        when(repository.trouverPourModification(20L)).thenReturn(Optional.of(entite));
         when(repository.save(any(Reunion.class))).thenAnswer(invocation -> {
             Reunion valeur = invocation.getArgument(0);
             if (valeur.getId() == null) ReflectionTestUtils.setField(valeur, "id", 22L);
@@ -78,7 +79,7 @@ class ReunionControllerTest {
         ReunionApiService api = new ReunionApiService(new ReunionService(repository, stages), stageService);
         validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
-        mvc = MockMvcBuilders.standaloneSetup(new ReunionController(api, mock(AccesMetier.class)))
+        mvc = MockMvcBuilders.standaloneSetup(new ReunionController(api, new AccesMetier(stageService)))
                 .setControllerAdvice(new GestionErreursRest()).setValidator(validator).build();
     }
 
@@ -122,7 +123,8 @@ class ReunionControllerTest {
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(PAYLOAD))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", URL + "/22"))
-                .andExpect(jsonPath("$.stageId").value(10));
+                .andExpect(jsonPath("$.stageId").value(10))
+                .andExpect(jsonPath("$.reponseEtudiant").value("EN_ATTENTE"));
         verify(repository).save(any(Reunion.class));
     }
 
@@ -168,6 +170,91 @@ class ReunionControllerTest {
     @Test
     void ressourceIntrouvable() throws Exception {
         mvc.perform(get(URL + "/999")).andExpect(status().isNotFound());
+    }
+
+    private static final String REPONSE_ACCEPTEE = """
+            {"reponse":"ACCEPTEE","dateHeure":"2027-03-10T10:30:00"}
+            """;
+
+    @Test
+    void etudiantAccepteEtEnseignantVoitLaReponse() throws Exception {
+        TestSecuritySupport.asEtudiant(1L);
+        mvc.perform(patch(URL + "/20/reponse").contentType(MediaType.APPLICATION_JSON).content(REPONSE_ACCEPTEE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reponseEtudiant").value("ACCEPTEE"))
+                .andExpect(jsonPath("$.dateReponseEtudiant").exists());
+        verify(repository).save(entite);
+
+        TestSecuritySupport.asEnseignant(3L);
+        mvc.perform(get(URL)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].reponseEtudiant").value("ACCEPTEE"));
+    }
+
+    @Test
+    void etudiantRefuseEtLaReponseEstDefinitive() throws Exception {
+        TestSecuritySupport.asEtudiant(1L);
+        String refus = REPONSE_ACCEPTEE.replace("ACCEPTEE", "REFUSEE");
+        mvc.perform(patch(URL + "/20/reponse").contentType(MediaType.APPLICATION_JSON).content(refus))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reponseEtudiant").value("REFUSEE"));
+        mvc.perform(patch(URL + "/20/reponse").contentType(MediaType.APPLICATION_JSON).content(refus))
+                .andExpect(status().isOk());
+        mvc.perform(patch(URL + "/20/reponse").contentType(MediaType.APPLICATION_JSON).content(REPONSE_ACCEPTEE))
+                .andExpect(status().isConflict());
+        verify(repository, times(1)).save(entite);
+    }
+
+    @Test
+    void autreEtudiantNePeutPasRepondre() throws Exception {
+        TestSecuritySupport.asEtudiant(2L);
+        mvc.perform(patch(URL + "/20/reponse").contentType(MediaType.APPLICATION_JSON).content(REPONSE_ACCEPTEE))
+                .andExpect(status().isForbidden());
+        verify(repository, never()).save(any(Reunion.class));
+    }
+
+    @Test
+    void enseignantEtAdminNePeuventPasRepondrePourEtudiant() throws Exception {
+        TestSecuritySupport.asEnseignant(3L);
+        mvc.perform(patch(URL + "/20/reponse").contentType(MediaType.APPLICATION_JSON).content(REPONSE_ACCEPTEE))
+                .andExpect(status().isForbidden());
+        TestSecuritySupport.asAdmin();
+        mvc.perform(patch(URL + "/20/reponse").contentType(MediaType.APPLICATION_JSON).content(REPONSE_ACCEPTEE))
+                .andExpect(status().isForbidden());
+        verify(repository, never()).save(any(Reunion.class));
+    }
+
+    @Test
+    void reponseInvalideOuCreneauObsoleteRefuses() throws Exception {
+        TestSecuritySupport.asEtudiant(1L);
+        mvc.perform(patch(URL + "/20/reponse").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patch(URL + "/20/reponse").contentType(MediaType.APPLICATION_JSON)
+                        .content(REPONSE_ACCEPTEE.replace("ACCEPTEE", "EN_ATTENTE")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patch(URL + "/20/reponse").contentType(MediaType.APPLICATION_JSON)
+                        .content(REPONSE_ACCEPTEE.replace("10:30:00", "11:30:00")))
+                .andExpect(status().isConflict());
+        verify(repository, never()).save(any(Reunion.class));
+    }
+
+    @Test
+    void enseignantNePeutPasDeplacerUneReunionQuiNeLuiAppartientPas() throws Exception {
+        TestSecuritySupport.asEnseignant(4L);
+        mvc.perform(put(URL + "/20").contentType(MediaType.APPLICATION_JSON)
+                        .content(PAYLOAD.replace("\"stageId\":10", "\"stageId\":11")))
+                .andExpect(status().isForbidden());
+        verify(repository, never()).save(any(Reunion.class));
+    }
+
+    @Test
+    void replanificationReinitialiseReponse() throws Exception {
+        entite.enregistrerReponse(ReponseReunion.ACCEPTEE, LocalDateTime.now());
+        mvc.perform(put(URL + "/20").contentType(MediaType.APPLICATION_JSON)
+                        .content(PAYLOAD.replace("10:30:00", "11:30:00")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reponseEtudiant").value("EN_ATTENTE"))
+                .andExpect(jsonPath("$.dateReponseEtudiant").doesNotExist());
     }
 
     @Test
